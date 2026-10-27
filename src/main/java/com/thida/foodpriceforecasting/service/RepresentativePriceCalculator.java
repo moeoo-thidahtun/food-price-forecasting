@@ -8,9 +8,8 @@ import java.util.List;
 @Service
 public class RepresentativePriceCalculator {
     /**
-     * Temporary demo choice: unweighted arithmetic mean of market observations.
-     * This is not a finalized research/design rule. Change this strategy independently
-     * of CSV ingestion, monthly grouping, spike detection and the API.
+     *  unweighted arithmetic mean of market observations.
+     * This is not a finalized research/design rule. Change this calculation later
      */
     public BigDecimal calculate(List<BigDecimal> prices) {
         if (prices.isEmpty()) throw new IllegalArgumentException("Cannot aggregate an empty series");
