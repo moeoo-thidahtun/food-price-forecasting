@@ -18,7 +18,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 @SpringBootTest
 @AutoConfigureMockMvc
-class MonitoringIntegrationTests {
+class MonitoringIntegrationTests  extends IsolatedH2TestSupport{
     @Autowired CsvImportService importer;
     @Autowired MonitoringAggregationService aggregation;
     @Autowired WfpFoodPriceRepository raw;

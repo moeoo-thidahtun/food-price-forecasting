@@ -50,6 +50,9 @@ public class ExternalImportStoreRevisionTest {
     static void configurePostgres(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", () ->
                 "jdbc:postgresql://localhost:5432/" + DATABASE + "?currentSchema=" + SCHEMA);
+        registry.add("spring.datasource.hikari.jdbc-url", () ->
+                "jdbc:postgresql://localhost:5432/" + DATABASE + "?currentSchema=" + SCHEMA);
+
         registry.add("spring.datasource.username", () ->
                 System.getenv().getOrDefault("DB_USERNAME", "postgres"));
         registry.add("spring.datasource.password", () -> {

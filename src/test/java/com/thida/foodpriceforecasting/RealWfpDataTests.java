@@ -13,10 +13,9 @@ import java.nio.file.Path;
 import static org.assertj.core.api.Assertions.*;
 
 @AutoConfigureMockMvc
-@SpringBootTest(
-        properties = "spring.datasource.url=jdbc:h2:mem:realwfp;MODE=PostgreSQL;DB_CLOSE_DELAY=-1")
+@SpringBootTest
 @EnabledIfSystemProperty(named = "wfp.realData", matches = "true")
-class RealWfpDataTests {
+class RealWfpDataTests extends IsolatedH2TestSupport{
     @Autowired CsvImportService importer;
     @Autowired MonitoringAggregationService aggregation;
     @Autowired RegionRepository regions;
