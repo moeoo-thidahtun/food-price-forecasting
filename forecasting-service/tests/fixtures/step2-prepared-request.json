@@ -1,0 +1,260 @@
+{
+  "requestId" : "7a056375-ff0f-4851-bfe1-6b8d00574af5",
+  "contractVersion" : "1.0",
+  "regionId" : 10,
+  "foodId" : 145,
+  "unit" : "KG",
+  "currency" : "MMK",
+  "preparedAt" : "2026-11-22T20:00:00Z",
+  "forecastOrigin" : "2026-10-01",
+  "horizon" : 3,
+  "forecastMonths" : [ "2026-11-01", "2026-12-01", "2027-01-01" ],
+  "history" : [ {
+    "month" : "2023-10-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 2,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2023-11-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 3,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2023-12-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 2,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2024-01-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 3,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2024-02-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 2,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2024-03-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 3,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2024-04-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 2,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2024-05-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 3,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2024-06-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 2,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2024-07-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 3,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2024-08-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 2,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2024-09-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 3,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2024-10-01",
+    "foodPrice" : null,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 2.5,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2024-11-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 3,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2024-12-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 2,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2025-01-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 3,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2025-02-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 2,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2025-03-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 3,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2025-04-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 2,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2025-05-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 3,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2025-06-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 2,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2025-07-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 3,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2025-08-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 2,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2025-09-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 3,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2025-10-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 2,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2025-11-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 3,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2025-12-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 2,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2026-01-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 3,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2026-02-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 2,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2026-03-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 3,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2026-04-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 2,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2026-05-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 3,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2026-06-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 2,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2026-07-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 3,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2026-08-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 2,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2026-09-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 3,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  }, {
+    "month" : "2026-10-01",
+    "foodPrice" : 1000.123456,
+    "rainfallMm" : 10.125,
+    "conflictEvents" : 2,
+    "exchangeRate" : 2000.12345678901234567890123456789
+  } ],
+  "diagnostics" : {
+    "trainingStartMonth" : "2023-10-01",
+    "trainingEndMonth" : "2026-10-01",
+    "calendarMonthCount" : 37,
+    "observedFoodPriceCount" : 36,
+    "missingFoodPriceCount" : 1,
+    "longestConsecutiveMissingGap" : 1,
+    "latestObservedFoodPriceMonth" : "2026-10-01",
+    "dataAgeMonths" : 1,
+    "rainfall" : {
+      "observedCount" : 36,
+      "imputedCount" : 1,
+      "observedMean" : 10.125
+    },
+    "conflict" : {
+      "observedCount" : 36,
+      "imputedCount" : 1,
+      "observedMean" : 2.5
+    },
+    "exchangeRate" : {
+      "observedCount" : 36,
+      "imputedCount" : 1,
+      "observedMean" : 2000.12345678901234567890123456789
+    }
+  }
+}

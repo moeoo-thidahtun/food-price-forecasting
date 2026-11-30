@@ -1,0 +1,237 @@
+{
+  "$defs": {
+    "ExternalFactorPreparationDiagnostics": {
+      "additionalProperties": false,
+      "properties": {
+        "observedCount": {
+          "exclusiveMinimum": 0,
+          "title": "Observedcount",
+          "type": "integer"
+        },
+        "imputedCount": {
+          "minimum": 0,
+          "title": "Imputedcount",
+          "type": "integer"
+        },
+        "observedMean": {
+          "minimum": 0,
+          "title": "Observedmean",
+          "type": "number"
+        }
+      },
+      "required": [
+        "observedCount",
+        "imputedCount",
+        "observedMean"
+      ],
+      "title": "ExternalFactorPreparationDiagnostics",
+      "type": "object"
+    },
+    "ForecastHistoryMonth": {
+      "additionalProperties": false,
+      "properties": {
+        "month": {
+          "format": "date",
+          "title": "Month",
+          "type": "string"
+        },
+        "foodPrice": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Foodprice"
+        },
+        "rainfallMm": {
+          "minimum": 0,
+          "title": "Rainfallmm",
+          "type": "number"
+        },
+        "conflictEvents": {
+          "minimum": 0,
+          "title": "Conflictevents",
+          "type": "number"
+        },
+        "exchangeRate": {
+          "exclusiveMinimum": 0,
+          "title": "Exchangerate",
+          "type": "number"
+        }
+      },
+      "required": [
+        "month",
+        "foodPrice",
+        "rainfallMm",
+        "conflictEvents",
+        "exchangeRate"
+      ],
+      "title": "ForecastHistoryMonth",
+      "type": "object"
+    },
+    "ForecastPreparationDiagnostics": {
+      "additionalProperties": false,
+      "properties": {
+        "trainingStartMonth": {
+          "format": "date",
+          "title": "Trainingstartmonth",
+          "type": "string"
+        },
+        "trainingEndMonth": {
+          "format": "date",
+          "title": "Trainingendmonth",
+          "type": "string"
+        },
+        "calendarMonthCount": {
+          "maximum": 120,
+          "minimum": 36,
+          "title": "Calendarmonthcount",
+          "type": "integer"
+        },
+        "observedFoodPriceCount": {
+          "maximum": 120,
+          "minimum": 36,
+          "title": "Observedfoodpricecount",
+          "type": "integer"
+        },
+        "missingFoodPriceCount": {
+          "minimum": 0,
+          "title": "Missingfoodpricecount",
+          "type": "integer"
+        },
+        "longestConsecutiveMissingGap": {
+          "minimum": 0,
+          "title": "Longestconsecutivemissinggap",
+          "type": "integer"
+        },
+        "latestObservedFoodPriceMonth": {
+          "format": "date",
+          "title": "Latestobservedfoodpricemonth",
+          "type": "string"
+        },
+        "dataAgeMonths": {
+          "minimum": 0,
+          "title": "Dataagemonths",
+          "type": "integer"
+        },
+        "rainfall": {
+          "$ref": "#/$defs/ExternalFactorPreparationDiagnostics"
+        },
+        "conflict": {
+          "$ref": "#/$defs/ExternalFactorPreparationDiagnostics"
+        },
+        "exchangeRate": {
+          "$ref": "#/$defs/ExternalFactorPreparationDiagnostics"
+        }
+      },
+      "required": [
+        "trainingStartMonth",
+        "trainingEndMonth",
+        "calendarMonthCount",
+        "observedFoodPriceCount",
+        "missingFoodPriceCount",
+        "longestConsecutiveMissingGap",
+        "latestObservedFoodPriceMonth",
+        "dataAgeMonths",
+        "rainfall",
+        "conflict",
+        "exchangeRate"
+      ],
+      "title": "ForecastPreparationDiagnostics",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "requestId": {
+      "format": "uuid",
+      "title": "Requestid",
+      "type": "string"
+    },
+    "contractVersion": {
+      "const": "1.0",
+      "title": "Contractversion",
+      "type": "string"
+    },
+    "regionId": {
+      "exclusiveMinimum": 0,
+      "maximum": 9223372036854775807,
+      "title": "Regionid",
+      "type": "integer"
+    },
+    "foodId": {
+      "exclusiveMinimum": 0,
+      "maximum": 9223372036854775807,
+      "title": "Foodid",
+      "type": "integer"
+    },
+    "unit": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Unit",
+      "type": "string"
+    },
+    "currency": {
+      "const": "MMK",
+      "title": "Currency",
+      "type": "string"
+    },
+    "preparedAt": {
+      "format": "date-time",
+      "title": "Preparedat",
+      "type": "string"
+    },
+    "forecastOrigin": {
+      "format": "date",
+      "title": "Forecastorigin",
+      "type": "string"
+    },
+    "horizon": {
+      "const": 3,
+      "title": "Horizon",
+      "type": "integer"
+    },
+    "forecastMonths": {
+      "items": {
+        "format": "date",
+        "type": "string"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "title": "Forecastmonths",
+      "type": "array"
+    },
+    "history": {
+      "items": {
+        "$ref": "#/$defs/ForecastHistoryMonth"
+      },
+      "maxItems": 120,
+      "minItems": 36,
+      "title": "History",
+      "type": "array"
+    },
+    "diagnostics": {
+      "$ref": "#/$defs/ForecastPreparationDiagnostics"
+    }
+  },
+  "required": [
+    "requestId",
+    "contractVersion",
+    "regionId",
+    "foodId",
+    "unit",
+    "currency",
+    "preparedAt",
+    "forecastOrigin",
+    "horizon",
+    "forecastMonths",
+    "history",
+    "diagnostics"
+  ],
+  "title": "ForecastPreparationRequest",
+  "type": "object"
+}

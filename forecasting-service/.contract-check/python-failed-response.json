@@ -1,0 +1,1 @@
+{"requestId":"7a056375-ff0f-4851-bfe1-6b8d00574af5","contractVersion":"1.0","regionId":10,"foodId":145,"unit":"KG","currency":"MMK","forecastOrigin":"2026-10-01","horizon":3,"status":"FAILED","generatedAt":"2026-11-22T20:00:00Z","forecasts":[],"models":null,"errorMessage":"Contract test failure example; no model was executed."}

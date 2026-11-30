@@ -1,0 +1,202 @@
+{
+  "$defs": {
+    "ForecastModelDetails": {
+      "additionalProperties": false,
+      "properties": {
+        "modelName": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Modelname",
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Parameters",
+          "type": "object"
+        }
+      },
+      "required": [
+        "modelName",
+        "parameters"
+      ],
+      "title": "ForecastModelDetails",
+      "type": "object"
+    },
+    "ForecastModelInformation": {
+      "additionalProperties": false,
+      "properties": {
+        "foodPrice": {
+          "$ref": "#/$defs/ForecastModelDetails"
+        },
+        "rainfall": {
+          "$ref": "#/$defs/ForecastModelDetails"
+        },
+        "conflict": {
+          "$ref": "#/$defs/ForecastModelDetails"
+        },
+        "exchangeRate": {
+          "$ref": "#/$defs/ForecastModelDetails"
+        }
+      },
+      "required": [
+        "foodPrice",
+        "rainfall",
+        "conflict",
+        "exchangeRate"
+      ],
+      "title": "ForecastModelInformation",
+      "type": "object"
+    },
+    "ForecastMonthPrediction": {
+      "additionalProperties": false,
+      "properties": {
+        "month": {
+          "format": "date",
+          "title": "Month",
+          "type": "string"
+        },
+        "foodPrice": {
+          "minimum": 0,
+          "title": "Foodprice",
+          "type": "number"
+        },
+        "rainfallMm": {
+          "minimum": 0,
+          "title": "Rainfallmm",
+          "type": "number"
+        },
+        "conflictEvents": {
+          "minimum": 0,
+          "title": "Conflictevents",
+          "type": "number"
+        },
+        "exchangeRate": {
+          "minimum": 0,
+          "title": "Exchangerate",
+          "type": "number"
+        }
+      },
+      "required": [
+        "month",
+        "foodPrice",
+        "rainfallMm",
+        "conflictEvents",
+        "exchangeRate"
+      ],
+      "title": "ForecastMonthPrediction",
+      "type": "object"
+    },
+    "ForecastRunStatus": {
+      "enum": [
+        "PREPARED",
+        "RUNNING",
+        "SUCCESS",
+        "FAILED"
+      ],
+      "title": "ForecastRunStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Proposed DTO mirror; no success response is generated in Step 3.1.",
+  "properties": {
+    "requestId": {
+      "format": "uuid",
+      "title": "Requestid",
+      "type": "string"
+    },
+    "contractVersion": {
+      "const": "1.0",
+      "title": "Contractversion",
+      "type": "string"
+    },
+    "regionId": {
+      "exclusiveMinimum": 0,
+      "maximum": 9223372036854775807,
+      "title": "Regionid",
+      "type": "integer"
+    },
+    "foodId": {
+      "exclusiveMinimum": 0,
+      "maximum": 9223372036854775807,
+      "title": "Foodid",
+      "type": "integer"
+    },
+    "unit": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Unit",
+      "type": "string"
+    },
+    "currency": {
+      "const": "MMK",
+      "title": "Currency",
+      "type": "string"
+    },
+    "forecastOrigin": {
+      "format": "date",
+      "title": "Forecastorigin",
+      "type": "string"
+    },
+    "horizon": {
+      "const": 3,
+      "title": "Horizon",
+      "type": "integer"
+    },
+    "status": {
+      "$ref": "#/$defs/ForecastRunStatus"
+    },
+    "generatedAt": {
+      "format": "date-time",
+      "title": "Generatedat",
+      "type": "string"
+    },
+    "forecasts": {
+      "items": {
+        "$ref": "#/$defs/ForecastMonthPrediction"
+      },
+      "title": "Forecasts",
+      "type": "array"
+    },
+    "models": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ForecastModelInformation"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "errorMessage": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Errormessage"
+    }
+  },
+  "required": [
+    "requestId",
+    "contractVersion",
+    "regionId",
+    "foodId",
+    "unit",
+    "currency",
+    "forecastOrigin",
+    "horizon",
+    "status",
+    "generatedAt",
+    "forecasts",
+    "models",
+    "errorMessage"
+  ],
+  "title": "ForecastResponse",
+  "type": "object"
+}

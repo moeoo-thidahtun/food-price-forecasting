@@ -1,0 +1,628 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Food Price Forecasting Service",
+    "description": "Step 3.1: API setup and contracts. Forecasting is not implemented.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/forecasts/generate": {
+      "post": {
+        "tags": [
+          "forecasts"
+        ],
+        "summary": "Generate",
+        "description": "Step 3.1 validates the Step 2 request and always returns HTTP 501. The documented 200 response is proposed for future implementation.",
+        "operationId": "generate_api_v1_forecasts_generate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForecastPreparationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Contract validated; forecasting not implemented",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ExternalFactorPreparationDiagnostics": {
+        "properties": {
+          "observedCount": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Observedcount"
+          },
+          "imputedCount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Imputedcount"
+          },
+          "observedMean": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Observedmean"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "observedCount",
+          "imputedCount",
+          "observedMean"
+        ],
+        "title": "ExternalFactorPreparationDiagnostics"
+      },
+      "ForecastHistoryMonth": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "foodPrice": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Foodprice"
+          },
+          "rainfallMm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Rainfallmm"
+          },
+          "conflictEvents": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Conflictevents"
+          },
+          "exchangeRate": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Exchangerate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month",
+          "foodPrice",
+          "rainfallMm",
+          "conflictEvents",
+          "exchangeRate"
+        ],
+        "title": "ForecastHistoryMonth"
+      },
+      "ForecastModelDetails": {
+        "properties": {
+          "modelName": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Modelname"
+          },
+          "parameters": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Parameters"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "modelName",
+          "parameters"
+        ],
+        "title": "ForecastModelDetails"
+      },
+      "ForecastModelInformation": {
+        "properties": {
+          "foodPrice": {
+            "$ref": "#/components/schemas/ForecastModelDetails"
+          },
+          "rainfall": {
+            "$ref": "#/components/schemas/ForecastModelDetails"
+          },
+          "conflict": {
+            "$ref": "#/components/schemas/ForecastModelDetails"
+          },
+          "exchangeRate": {
+            "$ref": "#/components/schemas/ForecastModelDetails"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "foodPrice",
+          "rainfall",
+          "conflict",
+          "exchangeRate"
+        ],
+        "title": "ForecastModelInformation"
+      },
+      "ForecastMonthPrediction": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "foodPrice": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Foodprice"
+          },
+          "rainfallMm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Rainfallmm"
+          },
+          "conflictEvents": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Conflictevents"
+          },
+          "exchangeRate": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Exchangerate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month",
+          "foodPrice",
+          "rainfallMm",
+          "conflictEvents",
+          "exchangeRate"
+        ],
+        "title": "ForecastMonthPrediction"
+      },
+      "ForecastPreparationDiagnostics": {
+        "properties": {
+          "trainingStartMonth": {
+            "type": "string",
+            "format": "date",
+            "title": "Trainingstartmonth"
+          },
+          "trainingEndMonth": {
+            "type": "string",
+            "format": "date",
+            "title": "Trainingendmonth"
+          },
+          "calendarMonthCount": {
+            "type": "integer",
+            "maximum": 120.0,
+            "minimum": 36.0,
+            "title": "Calendarmonthcount"
+          },
+          "observedFoodPriceCount": {
+            "type": "integer",
+            "maximum": 120.0,
+            "minimum": 36.0,
+            "title": "Observedfoodpricecount"
+          },
+          "missingFoodPriceCount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Missingfoodpricecount"
+          },
+          "longestConsecutiveMissingGap": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Longestconsecutivemissinggap"
+          },
+          "latestObservedFoodPriceMonth": {
+            "type": "string",
+            "format": "date",
+            "title": "Latestobservedfoodpricemonth"
+          },
+          "dataAgeMonths": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Dataagemonths"
+          },
+          "rainfall": {
+            "$ref": "#/components/schemas/ExternalFactorPreparationDiagnostics"
+          },
+          "conflict": {
+            "$ref": "#/components/schemas/ExternalFactorPreparationDiagnostics"
+          },
+          "exchangeRate": {
+            "$ref": "#/components/schemas/ExternalFactorPreparationDiagnostics"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "trainingStartMonth",
+          "trainingEndMonth",
+          "calendarMonthCount",
+          "observedFoodPriceCount",
+          "missingFoodPriceCount",
+          "longestConsecutiveMissingGap",
+          "latestObservedFoodPriceMonth",
+          "dataAgeMonths",
+          "rainfall",
+          "conflict",
+          "exchangeRate"
+        ],
+        "title": "ForecastPreparationDiagnostics"
+      },
+      "ForecastPreparationRequest": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requestid"
+          },
+          "contractVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Contractversion"
+          },
+          "regionId": {
+            "type": "integer",
+            "maximum": 9.223372036854776e+18,
+            "exclusiveMinimum": 0.0,
+            "title": "Regionid"
+          },
+          "foodId": {
+            "type": "integer",
+            "maximum": 9.223372036854776e+18,
+            "exclusiveMinimum": 0.0,
+            "title": "Foodid"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Unit"
+          },
+          "currency": {
+            "type": "string",
+            "const": "MMK",
+            "title": "Currency"
+          },
+          "preparedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Preparedat"
+          },
+          "forecastOrigin": {
+            "type": "string",
+            "format": "date",
+            "title": "Forecastorigin"
+          },
+          "horizon": {
+            "type": "integer",
+            "const": 3,
+            "title": "Horizon"
+          },
+          "forecastMonths": {
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Forecastmonths"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastHistoryMonth"
+            },
+            "type": "array",
+            "maxItems": 120,
+            "minItems": 36,
+            "title": "History"
+          },
+          "diagnostics": {
+            "$ref": "#/components/schemas/ForecastPreparationDiagnostics"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requestId",
+          "contractVersion",
+          "regionId",
+          "foodId",
+          "unit",
+          "currency",
+          "preparedAt",
+          "forecastOrigin",
+          "horizon",
+          "forecastMonths",
+          "history",
+          "diagnostics"
+        ],
+        "title": "ForecastPreparationRequest"
+      },
+      "ForecastResponse": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requestid"
+          },
+          "contractVersion": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Contractversion"
+          },
+          "regionId": {
+            "type": "integer",
+            "maximum": 9.223372036854776e+18,
+            "exclusiveMinimum": 0.0,
+            "title": "Regionid"
+          },
+          "foodId": {
+            "type": "integer",
+            "maximum": 9.223372036854776e+18,
+            "exclusiveMinimum": 0.0,
+            "title": "Foodid"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Unit"
+          },
+          "currency": {
+            "type": "string",
+            "const": "MMK",
+            "title": "Currency"
+          },
+          "forecastOrigin": {
+            "type": "string",
+            "format": "date",
+            "title": "Forecastorigin"
+          },
+          "horizon": {
+            "type": "integer",
+            "const": 3,
+            "title": "Horizon"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ForecastRunStatus"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generatedat"
+          },
+          "forecasts": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastMonthPrediction"
+            },
+            "type": "array",
+            "title": "Forecasts"
+          },
+          "models": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForecastModelInformation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errorMessage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errormessage"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requestId",
+          "contractVersion",
+          "regionId",
+          "foodId",
+          "unit",
+          "currency",
+          "forecastOrigin",
+          "horizon",
+          "status",
+          "generatedAt",
+          "forecasts",
+          "models",
+          "errorMessage"
+        ],
+        "title": "ForecastResponse",
+        "description": "Proposed DTO mirror; no success response is generated in Step 3.1."
+      },
+      "ForecastRunStatus": {
+        "type": "string",
+        "enum": [
+          "PREPARED",
+          "RUNNING",
+          "SUCCESS",
+          "FAILED"
+        ],
+        "title": "ForecastRunStatus"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          },
+          "service": {
+            "type": "string",
+            "const": "forecasting-service",
+            "title": "Service"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "service"
+        ],
+        "title": "HealthResponse"
+      },
+      "NotImplementedDetail": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "FORECASTING_NOT_IMPLEMENTED",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Requestid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "requestId"
+        ],
+        "title": "NotImplementedDetail"
+      },
+      "NotImplementedResponse": {
+        "properties": {
+          "detail": {
+            "$ref": "#/components/schemas/NotImplementedDetail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "NotImplementedResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+fastapi==0.115.12
+uvicorn==0.34.2
+pydantic==2.11.5
+pandas==2.2.3
+numpy==2.2.6
+statsmodels==0.14.4
+# statsmodels 0.14.4 imports a SciPy helper removed in newer SciPy releases.
+scipy==1.15.3
+simplejson==3.20.1
