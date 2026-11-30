@@ -58,7 +58,7 @@
           "type": "string"
         },
         "foodPrice": {
-          "minimum": 0,
+          "exclusiveMinimum": 0,
           "title": "Foodprice",
           "type": "number"
         },
@@ -73,7 +73,7 @@
           "type": "number"
         },
         "exchangeRate": {
-          "minimum": 0,
+          "exclusiveMinimum": 0,
           "title": "Exchangerate",
           "type": "number"
         }
@@ -90,8 +90,6 @@
     },
     "ForecastRunStatus": {
       "enum": [
-        "PREPARED",
-        "RUNNING",
         "SUCCESS",
         "FAILED"
       ],
@@ -100,7 +98,49 @@
     }
   },
   "additionalProperties": false,
-  "description": "Proposed DTO mirror; no success response is generated in Step 3.1.",
+  "allOf": [
+    {
+      "else": {
+        "properties": {
+          "forecasts": {
+            "maxItems": 0
+          },
+          "models": {
+            "type": "null"
+          },
+          "errorMessage": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "SUCCESS"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "forecasts": {
+            "maxItems": 3,
+            "minItems": 3
+          },
+          "models": {
+            "type": "object"
+          },
+          "errorMessage": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ],
   "properties": {
     "requestId": {
       "format": "uuid",
@@ -157,6 +197,7 @@
       "items": {
         "$ref": "#/$defs/ForecastMonthPrediction"
       },
+      "maxItems": 3,
       "title": "Forecasts",
       "type": "array"
     },

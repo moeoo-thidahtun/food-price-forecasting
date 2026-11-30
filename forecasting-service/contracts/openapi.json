@@ -213,7 +213,7 @@
           },
           "foodPrice": {
             "type": "number",
-            "minimum": 0.0,
+            "exclusiveMinimum": 0.0,
             "title": "Foodprice"
           },
           "rainfallMm": {
@@ -228,7 +228,7 @@
           },
           "exchangeRate": {
             "type": "number",
-            "minimum": 0.0,
+            "exclusiveMinimum": 0.0,
             "title": "Exchangerate"
           }
         },
@@ -406,6 +406,49 @@
         "title": "ForecastPreparationRequest"
       },
       "ForecastResponse": {
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "SUCCESS"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "forecasts": {
+                  "maxItems": 3,
+                  "minItems": 3
+                },
+                "models": {
+                  "type": "object"
+                },
+                "errorMessage": {
+                  "type": "null"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "forecasts": {
+                  "maxItems": 0
+                },
+                "models": {
+                  "type": "null"
+                },
+                "errorMessage": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              }
+            }
+          }
+        ],
         "properties": {
           "requestId": {
             "type": "string",
@@ -463,6 +506,7 @@
               "$ref": "#/components/schemas/ForecastMonthPrediction"
             },
             "type": "array",
+            "maxItems": 3,
             "title": "Forecasts"
           },
           "models": {
@@ -504,14 +548,11 @@
           "models",
           "errorMessage"
         ],
-        "title": "ForecastResponse",
-        "description": "Proposed DTO mirror; no success response is generated in Step 3.1."
+        "title": "ForecastResponse"
       },
       "ForecastRunStatus": {
         "type": "string",
         "enum": [
-          "PREPARED",
-          "RUNNING",
           "SUCCESS",
           "FAILED"
         ],

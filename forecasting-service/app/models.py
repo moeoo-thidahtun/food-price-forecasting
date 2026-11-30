@@ -1,7 +1,4 @@
-"""Version 1.0 wire models matching the Step 2 Java records.
-Field names use the Java camelCase spelling.
-no model execution exists yet.
-"""
+"""Version 1.0 contracts using the existing Java JSON field names."""
 
 from datetime import date
 from decimal import Decimal
@@ -10,8 +7,14 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import (
-    AfterValidator, AwareDatetime, BaseModel, BeforeValidator, ConfigDict,
-    Field, WithJsonSchema, model_validator,
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    WithJsonSchema,
+    model_validator,
 )
 
 
@@ -28,16 +31,28 @@ def month_start(value: date) -> date:
 
 
 Month = Annotated[date, AfterValidator(month_start)]
+
 Nonnegative = Annotated[
-    Decimal, BeforeValidator(json_number), Field(ge=0, allow_inf_nan=False),
+    Decimal,
+    BeforeValidator(json_number),
+    Field(ge=0, allow_inf_nan=False),
     WithJsonSchema({"type": "number", "minimum": 0}),
 ]
+
 Positive = Annotated[
-    Decimal, BeforeValidator(json_number), Field(gt=0, allow_inf_nan=False),
+    Decimal,
+    BeforeValidator(json_number),
+    Field(gt=0, allow_inf_nan=False),
     WithJsonSchema({"type": "number", "exclusiveMinimum": 0}),
 ]
+
 Count = Annotated[int, Field(ge=0, strict=True)]
-Identifier = Annotated[int, Field(gt=0, le=9223372036854775807, strict=True)]
+
+Identifier = Annotated[
+    int,
+    Field(gt=0, le=9223372036854775807, strict=True),
+]
+
 Text = Annotated[str, Field(min_length=1, pattern=r"\S")]
 
 
@@ -53,17 +68,21 @@ class ExternalFactorPreparationDiagnostics(ContractModel):
 
 class ForecastHistoryMonth(ContractModel):
     month: Month
-    foodPrice: Positive | None  # Required key; explicit null is preserved.
+    foodPrice: Positive | None
     rainfallMm: Nonnegative
-    conflictEvents: Nonnegative  # Imputed event counts may be fractional.
+    conflictEvents: Nonnegative
     exchangeRate: Positive
 
 
 class ForecastPreparationDiagnostics(ContractModel):
     trainingStartMonth: Month
     trainingEndMonth: Month
-    calendarMonthCount: Annotated[int, Field(ge=36, le=120, strict=True)]
-    observedFoodPriceCount: Annotated[int, Field(ge=36, le=120, strict=True)]
+    calendarMonthCount: Annotated[
+        int, Field(ge=36, le=120, strict=True)
+    ]
+    observedFoodPriceCount: Annotated[
+        int, Field(ge=36, le=120, strict=True)
+    ]
     missingFoodPriceCount: Count
     longestConsecutiveMissingGap: Count
     latestObservedFoodPriceMonth: Month
@@ -88,45 +107,105 @@ class ForecastPreparationRequest(ContractModel):
     preparedAt: AwareDatetime
     forecastOrigin: Month
     horizon: Annotated[Literal[3], BeforeValidator(json_number)]
-    forecastMonths: Annotated[list[Month], Field(min_length=3, max_length=3)]
-    history: Annotated[list[ForecastHistoryMonth], Field(min_length=36, max_length=120)]
+    forecastMonths: Annotated[
+        list[Month], Field(min_length=3, max_length=3)
+    ]
+    history: Annotated[
+        list[ForecastHistoryMonth],
+        Field(min_length=36, max_length=120),
+    ]
     diagnostics: ForecastPreparationDiagnostics
 
     @model_validator(mode="after")
     def consistent_calendar(self):
-        d = self.diagnostics
-        n = len(self.history)
-        expected = [add_months(d.trainingStartMonth, i) for i in range(n)]
-        if [row.month for row in self.history] != expected:
-            raise ValueError("history must be a continuous chronological monthly calendar")
-        if not (self.history[-1].month == d.trainingEndMonth
-                == d.latestObservedFoodPriceMonth == self.forecastOrigin):
-            raise ValueError("training end, latest observed month and origin must agree")
+        diagnostics = self.diagnostics
+        month_count = len(self.history)
+
+        expected_months = [
+            add_months(diagnostics.trainingStartMonth, index)
+            for index in range(month_count)
+        ]
+
+        if [row.month for row in self.history] != expected_months:
+            raise ValueError(
+                "history must be a continuous chronological monthly calendar"
+            )
+
+        if not (
+                self.history[-1].month
+                == diagnostics.trainingEndMonth
+                == diagnostics.latestObservedFoodPriceMonth
+                == self.forecastOrigin
+        ):
+            raise ValueError(
+                "training end, latest observed month and origin must agree"
+            )
+
         if self.history[-1].foodPrice is None:
-            raise ValueError("forecast origin must contain an observed food price")
-        if self.forecastMonths != [add_months(self.forecastOrigin, i) for i in (1, 2, 3)]:
-            raise ValueError("forecastMonths must be the three months after forecastOrigin")
-        observed = sum(row.foodPrice is not None for row in self.history)
-        gap = longest = 0
+            raise ValueError(
+                "forecast origin must contain an observed food price"
+            )
+
+        if self.forecastMonths != [
+            add_months(self.forecastOrigin, step)
+            for step in (1, 2, 3)
+        ]:
+            raise ValueError(
+                "forecastMonths must be the three months after forecastOrigin"
+            )
+
+        observed_count = sum(
+            row.foodPrice is not None for row in self.history
+        )
+
+        current_gap = 0
+        longest_gap = 0
+
         for row in self.history:
-            gap = gap + 1 if row.foodPrice is None else 0
-            longest = max(longest, gap)
-        if (d.calendarMonthCount, d.observedFoodPriceCount, d.missingFoodPriceCount,
-            d.longestConsecutiveMissingGap) != (n, observed, n - observed, longest):
-            raise ValueError("food-price diagnostics do not match history")
-        for factor in (d.rainfall, d.conflict, d.exchangeRate):
-            if factor.observedCount + factor.imputedCount != n:
-                raise ValueError("external factor counts must equal calendarMonthCount")
-        if d.exchangeRate.observedMean <= 0:
-            raise ValueError("exchange-rate observed mean must be positive")
-        # dataAgeMonths is supplied by Java's preparation clock/timezone.
-        # Do not recompute it against the Python server's current time.
+            current_gap = (
+                current_gap + 1 if row.foodPrice is None else 0
+            )
+            longest_gap = max(longest_gap, current_gap)
+
+        supplied_counts = (
+            diagnostics.calendarMonthCount,
+            diagnostics.observedFoodPriceCount,
+            diagnostics.missingFoodPriceCount,
+            diagnostics.longestConsecutiveMissingGap,
+        )
+
+        actual_counts = (
+            month_count,
+            observed_count,
+            month_count - observed_count,
+            longest_gap,
+        )
+
+        if supplied_counts != actual_counts:
+            raise ValueError(
+                "food-price diagnostics do not match history"
+            )
+
+        for factor in (
+                diagnostics.rainfall,
+                diagnostics.conflict,
+                diagnostics.exchangeRate,
+        ):
+            if factor.observedCount + factor.imputedCount != month_count:
+                raise ValueError(
+                    "external factor counts must equal calendarMonthCount"
+                )
+
+        if diagnostics.exchangeRate.observedMean <= 0:
+            raise ValueError(
+                "exchange-rate observed mean must be positive"
+            )
+
+        # Java supplies dataAgeMonths using its preparation clock.
         return self
 
 
 class ForecastRunStatus(str, Enum):
-    PREPARED = "PREPARED"
-    RUNNING = "RUNNING"
     SUCCESS = "SUCCESS"
     FAILED = "FAILED"
 
@@ -145,14 +224,50 @@ class ForecastModelInformation(ContractModel):
 
 class ForecastMonthPrediction(ContractModel):
     month: Month
-    foodPrice: Nonnegative
+    foodPrice: Positive
     rainfallMm: Nonnegative
     conflictEvents: Nonnegative
-    exchangeRate: Nonnegative
+    exchangeRate: Positive
 
 
 class ForecastResponse(ContractModel):
-    """Proposed DTO mirror; no success response is generated in Step 3.1."""
+    # Include the status-dependent structure in exported JSON schemas.
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "status": {"const": "SUCCESS"}
+                        },
+                        "required": ["status"],
+                    },
+                    "then": {
+                        "properties": {
+                            "forecasts": {
+                                "minItems": 3,
+                                "maxItems": 3,
+                            },
+                            "models": {"type": "object"},
+                            "errorMessage": {"type": "null"},
+                        }
+                    },
+                    "else": {
+                        "properties": {
+                            "forecasts": {"maxItems": 0},
+                            "models": {"type": "null"},
+                            "errorMessage": {
+                                "type": "string",
+                                "minLength": 1,
+                                "pattern": r"\S",
+                            },
+                        }
+                    },
+                }
+            ]
+        },
+    )
 
     requestId: UUID
     contractVersion: Literal["1.0"]
@@ -164,9 +279,59 @@ class ForecastResponse(ContractModel):
     horizon: Literal[3]
     status: ForecastRunStatus
     generatedAt: AwareDatetime
-    forecasts: list[ForecastMonthPrediction]
+    forecasts: Annotated[
+        list[ForecastMonthPrediction],
+        Field(max_length=3),
+    ]
     models: ForecastModelInformation | None
     errorMessage: str | None
+
+    @model_validator(mode="after")
+    def validate_completed_response(self):
+        if self.status == ForecastRunStatus.SUCCESS:
+            expected_months = [
+                add_months(self.forecastOrigin, step)
+                for step in (1, 2, 3)
+            ]
+
+            if [
+                prediction.month for prediction in self.forecasts
+            ] != expected_months:
+                raise ValueError(
+                    "SUCCESS must contain exactly the three months "
+                    "after forecastOrigin, in chronological order"
+                )
+
+            if self.models is None:
+                raise ValueError(
+                    "SUCCESS must contain all four model descriptions"
+                )
+
+            if self.errorMessage is not None:
+                raise ValueError(
+                    "SUCCESS must have a null errorMessage"
+                )
+
+        else:
+            if self.forecasts:
+                raise ValueError(
+                    "FAILED must contain an empty forecasts array"
+                )
+
+            if self.models is not None:
+                raise ValueError(
+                    "FAILED must have null models"
+                )
+
+            if (
+                    self.errorMessage is None
+                    or not self.errorMessage.strip()
+            ):
+                raise ValueError(
+                    "FAILED must contain a nonblank errorMessage"
+                )
+
+        return self
 
 
 class HealthResponse(ContractModel):
