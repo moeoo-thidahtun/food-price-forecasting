@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Food Price Forecasting Service",
-    "description": "Step 3.1: API setup and contracts. Forecasting is not implemented.",
+    "description": "One forecasting request with two sequential stages: external-factor forecasting and ARIMAX food-price forecasting.",
     "version": "0.1.0"
   },
   "paths": {
@@ -33,7 +33,7 @@
           "forecasts"
         ],
         "summary": "Generate",
-        "description": "Step 3.1 validates the Step 2 request and always returns HTTP 501. The documented 200 response is proposed for future implementation.",
+        "description": "Process one validated request through external-factor forecasting followed by ARIMAX food-price forecasting. Returns HTTP 200 with SUCCESS or FAILED. Invalid request bodies return HTTP 422.",
         "operationId": "generate_api_v1_forecasts_generate_post",
         "requestBody": {
           "content": {
@@ -52,16 +52,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForecastResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Contract validated; forecasting not implemented",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NotImplementedResponse"
                 }
               }
             }
@@ -591,45 +581,6 @@
           "service"
         ],
         "title": "HealthResponse"
-      },
-      "NotImplementedDetail": {
-        "properties": {
-          "code": {
-            "type": "string",
-            "const": "FORECASTING_NOT_IMPLEMENTED",
-            "title": "Code"
-          },
-          "message": {
-            "type": "string",
-            "title": "Message"
-          },
-          "requestId": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Requestid"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "code",
-          "message",
-          "requestId"
-        ],
-        "title": "NotImplementedDetail"
-      },
-      "NotImplementedResponse": {
-        "properties": {
-          "detail": {
-            "$ref": "#/components/schemas/NotImplementedDetail"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "detail"
-        ],
-        "title": "NotImplementedResponse"
       },
       "ValidationError": {
         "properties": {

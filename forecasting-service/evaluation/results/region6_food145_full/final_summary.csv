@@ -1,0 +1,4 @@
+method,planned_origins,ineligible_origins,successful_origins,failed_origins,unavailable_baseline_origins,available_pair_mape,scoreable_pairs,evaluated_pairs,missing_actual_pairs,zero_actual_pairs,invalid_actual_pairs,unscored_valid_actual_pairs,coverage,elapsed_seconds,h1_mape,h1_evaluated_pairs,h2_mape,h2_evaluated_pairs,h3_mape,h3_evaluated_pairs
+food_simpler,10,0,10,0,0,11.038907371768884,30,30,0,0,0,0,1.0,13.794107799971243,9.617690587748964,10,11.240735214157626,10,12.258296313400061,10
+naive,10,0,10,0,0,9.961911908339948,30,30,0,0,0,0,1.0,0.006051499978639185,8.669607764455286,10,9.906098420771361,10,11.310029539793195,10
+seasonal_naive,10,0,5,0,5,15.067086728299762,30,24,0,0,0,6,0.8,0.016023099975427613,16.23032575743804,8,15.110784513975155,8,13.860149913486088,8

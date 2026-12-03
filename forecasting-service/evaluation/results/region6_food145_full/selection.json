@@ -1,0 +1,34 @@
+{
+  "selectedCandidate": "food_simpler",
+  "orders": {
+    "rainfall_order": [
+      1,
+      0,
+      1
+    ],
+    "rainfall_seasonal_order": [
+      1,
+      1,
+      1,
+      12
+    ],
+    "conflict_order": [
+      1,
+      0,
+      1
+    ],
+    "exchange_rate_order": [
+      1,
+      1,
+      1
+    ],
+    "food_order": [
+      1,
+      1,
+      0
+    ]
+  },
+  "selectedBeforeFinalEvaluation": true,
+  "productionDefaultsChanged": false,
+  "reason": "Lowest validation MAPE with complete scoreable-pair coverage"
+}

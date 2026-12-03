@@ -1,4 +1,4 @@
-"""Forecast external factors"""
+"""Forecast external factors using configurable model orders."""
 
 import logging
 
@@ -19,8 +19,14 @@ logger = logging.getLogger(__name__)
 
 def forecast_external_factors(
         request: ForecastPreparationRequest,
+        *,
+        rainfall_order: tuple[int, int, int] = (1, 0, 1),
+        rainfall_seasonal_order: tuple[int, int, int, int] = (
+                1, 1, 1, 12
+        ),
+        conflict_order: tuple[int, int, int] = (1, 0, 1),
+        exchange_rate_order: tuple[int, int, int] = (1, 1, 1),
 ) -> tuple[pd.DataFrame, dict[str, ForecastModelDetails]]:
-    """Return three external-factor forecasts and their model metadata."""
     _, historical_factors, forecast_months = prepare_time_series(
         request
     )
@@ -32,33 +38,27 @@ def forecast_external_factors(
         (
             "rainfallMm",
             "rainfall",
-            (1, 0, 1),
-            (1, 1, 1, 12),
+            rainfall_order,
+            rainfall_seasonal_order,
             "n",
         ),
         (
             "conflictEvents",
             "conflict",
-            (1, 0, 1),
+            conflict_order,
             None,
             "c",
         ),
         (
             "exchangeRate",
             "exchangeRate",
-            (1, 1, 1),
+            exchange_rate_order,
             None,
             "n",
         ),
     ]
 
-    for (
-            column,
-            metadata_key,
-            order,
-            seasonal_order,
-            trend,
-    ) in configurations:
+    for column, metadata_key, order, seasonal_order, trend in configurations:
         try:
             series = historical_factors[column]
 
@@ -80,7 +80,6 @@ def forecast_external_factors(
                     disp=False,
                     cov_type="none",
                 )
-
             else:
                 model_name = "ARIMA"
 
@@ -103,9 +102,7 @@ def forecast_external_factors(
                 )
 
             if not fitted.mle_retvals.get("converged", False):
-                raise ValueError(
-                    "model fitting did not converge"
-                )
+                raise ValueError("model fitting did not converge")
 
             if not np.isfinite(
                     np.asarray(fitted.params, dtype="float64")
@@ -119,9 +116,7 @@ def forecast_external_factors(
                     "model fitting produced a nonfinite likelihood"
                 )
 
-            prediction = fitted.forecast(
-                steps=len(forecast_months)
-            )
+            prediction = fitted.forecast(steps=len(forecast_months))
 
             if not isinstance(prediction, pd.Series):
                 raise ValueError(
@@ -156,11 +151,8 @@ def forecast_external_factors(
                         "exchange-rate predictions must be "
                         "strictly positive"
                     )
-
             else:
-                clipped_count = int(
-                    np.count_nonzero(values < 0)
-                )
+                clipped_count = int(np.count_nonzero(values < 0))
 
                 if clipped_count:
                     logger.warning(
@@ -169,7 +161,6 @@ def forecast_external_factors(
                         column,
                         clipped_count,
                     )
-
                     values = np.maximum(values, 0.0)
 
             forecasts[column] = values
@@ -187,9 +178,7 @@ def forecast_external_factors(
             }
 
             if seasonal_order is not None:
-                parameters["seasonalOrder"] = str(
-                    seasonal_order
-                )
+                parameters["seasonalOrder"] = str(seasonal_order)
 
             if clipped_count:
                 parameters["warnings"] = (
@@ -197,11 +186,9 @@ def forecast_external_factors(
                     f"{column} prediction(s) clipped to zero"
                 )
 
-            model_information[metadata_key] = (
-                ForecastModelDetails(
-                    modelName=model_name,
-                    parameters=parameters,
-                )
+            model_information[metadata_key] = ForecastModelDetails(
+                modelName=model_name,
+                parameters=parameters,
             )
 
         except Exception as error:
@@ -210,4 +197,3 @@ def forecast_external_factors(
             ) from error
 
     return forecasts, model_information
-
