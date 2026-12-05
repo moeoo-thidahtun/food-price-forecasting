@@ -1,10 +1,5 @@
 package com.thida.foodpriceforecasting.entity;
 
-/*
-requestId identifies a logical request. A retry can reuse that identifier,
-while a new forecast after a data revision can have its own run.
- */
-
 import com.thida.foodpriceforecasting.common.Constants;
 import com.thida.foodpriceforecasting.common.ForecastRunStatus;
 import jakarta.persistence.*;
@@ -12,22 +7,31 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.Check;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
+/*
+Each execution attempt receives its own request ID and row.
+Automatic retries retain the same retryGroupId.
+Legacy records may have null fingerprint and retry-group fields.
+ */
 @Entity
 @Table(
         name = "forecast_run",
-        uniqueConstraints = @UniqueConstraint(
-                name = "uk_forecast_run_request",
-                columnNames = "request_id"
-        ),
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_forecast_run_request",
+                        columnNames = "request_id"),
+                @UniqueConstraint(
+                        name = "uk_forecast_retry_group_attempt",
+                        columnNames = {"retry_group_id", "attempt_number"})
+        },
         indexes = @Index(
                 name = "ix_forecast_run_selection",
-                columnList = "region_id, food_id, unit, created_at"
-        )
+                columnList = "region_id, food_id, unit, created_at")
 )
 @Check(constraints =
         "horizon = " + Constants.FORECAST_HORIZON
@@ -41,11 +45,19 @@ import java.util.UUID;
                 + " and extract(day from training_start_month) = 1"
                 + " and extract(day from training_end_month) = 1"
                 + " and extract(day from forecast_origin) = 1"
-                + " and status in ('PREPARED', 'RUNNING', 'SUCCESS', 'FAILED')")
+                + " and status in ('PREPARED','RUNNING','SUCCESS','FAILED')"
+                + " and attempt_number between 1 and 3"
+                + " and (retry_group_id is null or "
+                + "(input_fingerprint is not null and model_revision is not null))"
+                + " and (next_retry_at is null or "
+                + "(status = 'FAILED' and retryable = true"
+                + " and failed_at is not null and attempt_number < 3"
+                + " and next_retry_at >= failed_at))")
 @Getter
 @Setter
 @NoArgsConstructor
 public class ForecastRun {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "forecast_run_id")
@@ -104,4 +116,46 @@ public class ForecastRun {
 
     @Column(name = "model_metadata", columnDefinition = "text")
     private String modelMetadata;
+
+    @Column(
+            name = "input_fingerprint",
+            length = Constants.FORECAST_FINGERPRINT_LENGTH)
+    private String inputFingerprint;
+
+    @Column(name = "model_revision", length = 80)
+    private String modelRevision;
+
+    @Column(name = "retry_group_id")
+    private UUID retryGroupId;
+
+    @ColumnDefault("1")
+    @Column(name = "attempt_number", nullable = false)
+    private int attemptNumber = 1;
+
+    @ColumnDefault("false")
+    @Column(nullable = false)
+    private boolean retryable;
+
+    @Column(name = "failed_at")
+    private Instant failedAt;
+
+    @Column(name = "next_retry_at")
+    private Instant nextRetryAt;
+
+    @Column(
+            name = "external_input_fingerprint",
+            length = Constants.FORECAST_FINGERPRINT_LENGTH)
+    private String externalInputFingerprint;
+
+    /*
+    A successful owner references itself.
+    A compatible reused run references that same owner.
+    Legacy runs may retain null.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "external_forecast_run_id",
+            foreignKey = @ForeignKey(
+                    name = "fk_forecast_run_external_owner"))
+    private ForecastRun externalForecastRun;
 }

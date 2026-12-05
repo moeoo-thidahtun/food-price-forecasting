@@ -4,29 +4,13 @@ import com.thida.foodpriceforecasting.entity.RegionalFoodPrice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-public interface RegionalFoodPriceRepository extends JpaRepository<RegionalFoodPrice, Long> {
-//    interface MonitoringRow {
-//        LocalDate getObservationMonth();
-//        BigDecimal getRepresentativePrice();
-//        String getUnit();
-//        BigDecimal getPercentageChange();
-//        boolean getSpike();
-//    }
-//
-//    @Query("""
-//        select rfp.observationMonth as observationMonth, rfp.representativePrice as representativePrice,
-//               rfp.unit as unit, sd.percentageChange as percentageChange, sd.spike as spike
-//        from RegionalFoodPrice rfp join SpikeDetection sd
-//          on sd.region = rfp.region and sd.food = rfp.food
-//          and sd.observationMonth = rfp.observationMonth and sd.unit = rfp.unit
-//        where rfp.region.regionId = :regionId and rfp.food.foodId = :foodId
-//        order by rfp.observationMonth, rfp.unit
-//        """)
-//    List<MonitoringRow> monitoring(@Param("regionId") Long regionId, @Param("foodId") Long foodId);
+public interface RegionalFoodPriceRepository
+        extends JpaRepository<RegionalFoodPrice, Long> {
 
     interface MonitoringRow {
         LocalDate getObservationMonth();
@@ -38,6 +22,13 @@ public interface RegionalFoodPriceRepository extends JpaRepository<RegionalFoodP
 
     interface ForecastHistoryBounds {
         LocalDate getFirstMonth();
+        LocalDate getLatestMonth();
+    }
+
+    interface ForecastCandidate {
+        Long getRegionId();
+        Long getFoodId();
+        String getUnit();
         LocalDate getLatestMonth();
     }
 
@@ -57,8 +48,7 @@ public interface RegionalFoodPriceRepository extends JpaRepository<RegionalFoodP
         """)
     List<MonitoringRow> monitoring(
             @Param("regionId") Long regionId,
-            @Param("foodId") Long foodId
-    );
+            @Param("foodId") Long foodId);
 
     @Query("""
         select distinct price.unit
@@ -69,8 +59,7 @@ public interface RegionalFoodPriceRepository extends JpaRepository<RegionalFoodP
         """)
     List<String> findForecastUnits(
             @Param("regionId") Long regionId,
-            @Param("foodId") Long foodId
-    );
+            @Param("foodId") Long foodId);
 
     @Query("""
         select min(price.observationMonth) as firstMonth,
@@ -83,8 +72,7 @@ public interface RegionalFoodPriceRepository extends JpaRepository<RegionalFoodP
     ForecastHistoryBounds findForecastHistoryBounds(
             @Param("regionId") Long regionId,
             @Param("foodId") Long foodId,
-            @Param("unit") String unit
-    );
+            @Param("unit") String unit);
 
     @Query("""
         select price
@@ -100,7 +88,16 @@ public interface RegionalFoodPriceRepository extends JpaRepository<RegionalFoodP
             @Param("foodId") Long foodId,
             @Param("unit") String unit,
             @Param("startMonth") LocalDate startMonth,
-            @Param("endMonth") LocalDate endMonth
-    );
-}
+            @Param("endMonth") LocalDate endMonth);
 
+    @Query("""
+        select price.region.regionId as regionId,
+               price.food.foodId as foodId,
+               price.unit as unit,
+               max(price.observationMonth) as latestMonth
+        from RegionalFoodPrice price
+        group by price.region.regionId, price.food.foodId, price.unit
+        order by price.region.regionId, price.food.foodId, price.unit
+        """)
+    List<ForecastCandidate> findForecastCandidates();
+}

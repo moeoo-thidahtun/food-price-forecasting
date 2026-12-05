@@ -14,6 +14,7 @@ from pydantic import (
     ConfigDict,
     Field,
     WithJsonSchema,
+    model_serializer,
     model_validator,
 )
 
@@ -92,6 +93,55 @@ class ForecastPreparationDiagnostics(ContractModel):
     exchangeRate: ExternalFactorPreparationDiagnostics
 
 
+class ForecastModelDetails(ContractModel):
+    modelName: Text
+    parameters: dict[str, str]
+
+
+class ExternalFactorPrediction(ContractModel):
+    month: Month
+    rainfallMm: Nonnegative
+    conflictEvents: Nonnegative
+    exchangeRate: Positive
+
+
+class ExternalFactorModelInformation(ContractModel):
+    rainfall: ForecastModelDetails
+    conflict: ForecastModelDetails
+    exchangeRate: ForecastModelDetails
+
+    @model_validator(mode="after")
+    def validate_metadata(self):
+        for model in (
+                self.rainfall,
+                self.conflict,
+                self.exchangeRate,
+        ):
+            if not model.parameters:
+                raise ValueError(
+                    "reusable external model parameters must not be empty"
+                )
+
+            if any(
+                    not key.strip() or not value.strip()
+                    for key, value in model.parameters.items()
+            ):
+                raise ValueError(
+                    "reusable external model parameter names and values "
+                    "must be nonblank"
+                )
+
+        return self
+
+
+class ReusableExternalForecast(ContractModel):
+    forecasts: Annotated[
+        list[ExternalFactorPrediction],
+        Field(min_length=3, max_length=3),
+    ]
+    models: ExternalFactorModelInformation
+
+
 def add_months(value: date, count: int) -> date:
     index = value.year * 12 + value.month - 1 + count
     return date(index // 12, index % 12 + 1, 1)
@@ -115,6 +165,7 @@ class ForecastPreparationRequest(ContractModel):
         Field(min_length=36, max_length=120),
     ]
     diagnostics: ForecastPreparationDiagnostics
+    reusableExternalForecast: ReusableExternalForecast | None = None
 
     @model_validator(mode="after")
     def consistent_calendar(self):
@@ -204,15 +255,37 @@ class ForecastPreparationRequest(ContractModel):
         # Java supplies dataAgeMonths using its preparation clock.
         return self
 
+    @model_validator(mode="after")
+    def validate_reusable_forecast_months(self):
+        bundle = self.reusableExternalForecast
+
+        if bundle is not None:
+            supplied_months = [
+                row.month for row in bundle.forecasts
+            ]
+
+            if supplied_months != self.forecastMonths:
+                raise ValueError(
+                    "reusable external forecast months must exactly match "
+                    "forecastMonths in chronological order"
+                )
+
+        return self
+
+    @model_serializer(mode="wrap")
+    def serialize_request(self, handler):
+        data = handler(self)
+
+        # Preserve the existing request JSON when no bundle is supplied.
+        if self.reusableExternalForecast is None:
+            data.pop("reusableExternalForecast", None)
+
+        return data
+
 
 class ForecastRunStatus(str, Enum):
     SUCCESS = "SUCCESS"
     FAILED = "FAILED"
-
-
-class ForecastModelDetails(ContractModel):
-    modelName: Text
-    parameters: dict[str, str]
 
 
 class ForecastModelInformation(ContractModel):

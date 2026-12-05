@@ -1,4 +1,4 @@
-"""Run the two forecasting stages and construct the response contract."""
+"""Run forecasting with generated or reusable external predictions."""
 
 import logging
 from datetime import datetime, timezone
@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 def generate_forecast(
         request: ForecastPreparationRequest,
 ) -> ForecastResponse:
-    """Process one validated request through two sequential model stages."""
+    """Process one validated request and return one complete response."""
     response_fields = {
         "requestId": request.requestId,
         "contractVersion": request.contractVersion,
@@ -35,26 +35,73 @@ def generate_forecast(
         "horizon": request.horizon,
     }
 
+    bundle = request.reusableExternalForecast
     stage = "External-factor forecasting"
 
     try:
-        external_forecasts, external_models = (
-            forecast_external_factors(request)
-        )
+        if bundle is None:
+            external_forecasts, external_models = (
+                forecast_external_factors(request)
+            )
+        else:
+            stage = "External-factor reuse"
+
+            forecast_months = pd.DatetimeIndex(
+                request.forecastMonths,
+                freq="MS",
+                name="month",
+            )
+
+            # Only the ARIMAX inputs are converted to float64.
+            external_forecasts = pd.DataFrame(
+                [
+                    {
+                        "rainfallMm": row.rainfallMm,
+                        "conflictEvents": row.conflictEvents,
+                        "exchangeRate": row.exchangeRate,
+                    }
+                    for row in bundle.forecasts
+                ],
+                index=forecast_months,
+                dtype="float64",
+            )
+
+            external_models = {
+                "rainfall": bundle.models.rainfall,
+                "conflict": bundle.models.conflict,
+                "exchangeRate": bundle.models.exchangeRate,
+            }
 
         stage = "Food-price forecasting"
 
+        # This function retains its existing numeric and alignment checks.
         food_forecasts, food_model = forecast_food_prices(
             request,
             external_forecasts,
         )
 
         stage = "Forecast response construction"
-
         predictions = []
 
-        for month in request.forecastMonths:
+        for index, month in enumerate(request.forecastMonths):
             timestamp = pd.Timestamp(month)
+
+            if bundle is None:
+                rainfall = Decimal(
+                    str(external_forecasts.loc[timestamp, "rainfallMm"])
+                )
+                conflict = Decimal(
+                    str(external_forecasts.loc[timestamp, "conflictEvents"])
+                )
+                exchange_rate = Decimal(
+                    str(external_forecasts.loc[timestamp, "exchangeRate"])
+                )
+            else:
+                # Return the supplied Decimals, not float64 conversions.
+                original = bundle.forecasts[index]
+                rainfall = original.rainfallMm
+                conflict = original.conflictEvents
+                exchange_rate = original.exchangeRate
 
             predictions.append(
                 ForecastMonthPrediction(
@@ -62,27 +109,9 @@ def generate_forecast(
                     foodPrice=Decimal(
                         str(food_forecasts.loc[timestamp])
                     ),
-                    rainfallMm=Decimal(
-                        str(
-                            external_forecasts.loc[
-                                timestamp, "rainfallMm"
-                            ]
-                        )
-                    ),
-                    conflictEvents=Decimal(
-                        str(
-                            external_forecasts.loc[
-                                timestamp, "conflictEvents"
-                            ]
-                        )
-                    ),
-                    exchangeRate=Decimal(
-                        str(
-                            external_forecasts.loc[
-                                timestamp, "exchangeRate"
-                            ]
-                        )
-                    ),
+                    rainfallMm=rainfall,
+                    conflictEvents=conflict,
+                    exchangeRate=exchange_rate,
                 )
             )
 

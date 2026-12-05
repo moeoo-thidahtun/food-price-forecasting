@@ -1,6 +1,7 @@
 package com.thida.foodpriceforecasting;
 
 import com.thida.foodpriceforecasting.external.ExternalCollectionScheduler;
+import com.thida.foodpriceforecasting.service.ForecastService;
 import com.thida.foodpriceforecasting.service.MonitoringDataInitializer;
 import com.thida.foodpriceforecasting.service.WfpDataScheduler;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -20,10 +21,12 @@ import java.util.UUID;
 @MockitoBean(types = {
         MonitoringDataInitializer.class,
         WfpDataScheduler.class,
-        ExternalCollectionScheduler.class
+        ExternalCollectionScheduler.class,
+        ForecastService.class
 })
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 public abstract class IsolatedH2TestSupport {
+
     private static final String H2_URL =
             "jdbc:h2:mem:monitoring_"
                     + UUID.randomUUID().toString().replace("-", "")
@@ -36,12 +39,18 @@ public abstract class IsolatedH2TestSupport {
         registry.add("spring.datasource.username", () -> "sa");
         registry.add("spring.datasource.password", () -> "");
 
-        registry.add("spring.jpa.database-platform",
-                () -> "org.hibernate.dialect.H2Dialect");
-        registry.add("spring.jpa.properties.hibernate.dialect",
-                () -> "org.hibernate.dialect.H2Dialect");
-        registry.add("spring.jpa.properties.hibernate.default_schema",
-                () -> "PUBLIC");
+        registry.add(
+                "spring.jpa.database-platform",
+                () -> "org.hibernate.dialect.H2Dialect"
+        );
+        registry.add(
+                "spring.jpa.properties.hibernate.dialect",
+                () -> "org.hibernate.dialect.H2Dialect"
+        );
+        registry.add(
+                "spring.jpa.properties.hibernate.default_schema",
+                () -> "PUBLIC"
+        );
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "create-drop");
         registry.add("spring.sql.init.mode", () -> "never");
 
@@ -65,6 +74,7 @@ public abstract class IsolatedH2TestSupport {
 
     @TestConfiguration(proxyBeanMethods = false)
     public static class H2DataSourceConfiguration {
+
         @Bean(name = "dataSource")
         @Primary
         public DataSource dataSource() {

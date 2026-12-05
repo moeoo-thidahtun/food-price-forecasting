@@ -8,13 +8,18 @@ import org.hibernate.tool.schema.spi.SchemaFilterProvider;
 
 import java.util.Locale;
 import java.util.Set;
-public class MonitoringH2SchemaFilterProvider implements SchemaFilterProvider {
+
+public class MonitoringH2SchemaFilterProvider
+        implements SchemaFilterProvider {
+
     private static final Set<String> POSTGRES_FORECAST_TABLES = Set.of(
             "forecast_run",
-            "forecast_result"
+            "forecast_result",
+            "external_factor_forecast"
     );
 
     private static final SchemaFilter FILTER = new SchemaFilter() {
+
         @Override
         public boolean includeNamespace(Namespace namespace) {
             return true;
@@ -23,8 +28,7 @@ public class MonitoringH2SchemaFilterProvider implements SchemaFilterProvider {
         @Override
         public boolean includeTable(Table table) {
             return !POSTGRES_FORECAST_TABLES.contains(
-                    table.getName().toLowerCase(Locale.ROOT)
-            );
+                    table.getName().toLowerCase(Locale.ROOT));
         }
 
         @Override

@@ -72,6 +72,60 @@
   },
   "components": {
     "schemas": {
+      "ExternalFactorModelInformation": {
+        "properties": {
+          "rainfall": {
+            "$ref": "#/components/schemas/ForecastModelDetails"
+          },
+          "conflict": {
+            "$ref": "#/components/schemas/ForecastModelDetails"
+          },
+          "exchangeRate": {
+            "$ref": "#/components/schemas/ForecastModelDetails"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rainfall",
+          "conflict",
+          "exchangeRate"
+        ],
+        "title": "ExternalFactorModelInformation"
+      },
+      "ExternalFactorPrediction": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "rainfallMm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Rainfallmm"
+          },
+          "conflictEvents": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Conflictevents"
+          },
+          "exchangeRate": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Exchangerate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month",
+          "rainfallMm",
+          "conflictEvents",
+          "exchangeRate"
+        ],
+        "title": "ExternalFactorPrediction"
+      },
       "ExternalFactorPreparationDiagnostics": {
         "properties": {
           "observedCount": {
@@ -375,6 +429,16 @@
           },
           "diagnostics": {
             "$ref": "#/components/schemas/ForecastPreparationDiagnostics"
+          },
+          "reusableExternalForecast": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReusableExternalForecast"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -581,6 +645,29 @@
           "service"
         ],
         "title": "HealthResponse"
+      },
+      "ReusableExternalForecast": {
+        "properties": {
+          "forecasts": {
+            "items": {
+              "$ref": "#/components/schemas/ExternalFactorPrediction"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Forecasts"
+          },
+          "models": {
+            "$ref": "#/components/schemas/ExternalFactorModelInformation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "forecasts",
+          "models"
+        ],
+        "title": "ReusableExternalForecast"
       },
       "ValidationError": {
         "properties": {

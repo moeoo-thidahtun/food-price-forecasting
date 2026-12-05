@@ -1,5 +1,59 @@
 {
   "$defs": {
+    "ExternalFactorModelInformation": {
+      "additionalProperties": false,
+      "properties": {
+        "rainfall": {
+          "$ref": "#/$defs/ForecastModelDetails"
+        },
+        "conflict": {
+          "$ref": "#/$defs/ForecastModelDetails"
+        },
+        "exchangeRate": {
+          "$ref": "#/$defs/ForecastModelDetails"
+        }
+      },
+      "required": [
+        "rainfall",
+        "conflict",
+        "exchangeRate"
+      ],
+      "title": "ExternalFactorModelInformation",
+      "type": "object"
+    },
+    "ExternalFactorPrediction": {
+      "additionalProperties": false,
+      "properties": {
+        "month": {
+          "format": "date",
+          "title": "Month",
+          "type": "string"
+        },
+        "rainfallMm": {
+          "minimum": 0,
+          "title": "Rainfallmm",
+          "type": "number"
+        },
+        "conflictEvents": {
+          "minimum": 0,
+          "title": "Conflictevents",
+          "type": "number"
+        },
+        "exchangeRate": {
+          "exclusiveMinimum": 0,
+          "title": "Exchangerate",
+          "type": "number"
+        }
+      },
+      "required": [
+        "month",
+        "rainfallMm",
+        "conflictEvents",
+        "exchangeRate"
+      ],
+      "title": "ExternalFactorPrediction",
+      "type": "object"
+    },
     "ExternalFactorPreparationDiagnostics": {
       "additionalProperties": false,
       "properties": {
@@ -73,6 +127,30 @@
       "title": "ForecastHistoryMonth",
       "type": "object"
     },
+    "ForecastModelDetails": {
+      "additionalProperties": false,
+      "properties": {
+        "modelName": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Modelname",
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Parameters",
+          "type": "object"
+        }
+      },
+      "required": [
+        "modelName",
+        "parameters"
+      ],
+      "title": "ForecastModelDetails",
+      "type": "object"
+    },
     "ForecastPreparationDiagnostics": {
       "additionalProperties": false,
       "properties": {
@@ -142,6 +220,29 @@
         "exchangeRate"
       ],
       "title": "ForecastPreparationDiagnostics",
+      "type": "object"
+    },
+    "ReusableExternalForecast": {
+      "additionalProperties": false,
+      "properties": {
+        "forecasts": {
+          "items": {
+            "$ref": "#/$defs/ExternalFactorPrediction"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Forecasts",
+          "type": "array"
+        },
+        "models": {
+          "$ref": "#/$defs/ExternalFactorModelInformation"
+        }
+      },
+      "required": [
+        "forecasts",
+        "models"
+      ],
+      "title": "ReusableExternalForecast",
       "type": "object"
     }
   },
@@ -216,6 +317,17 @@
     },
     "diagnostics": {
       "$ref": "#/$defs/ForecastPreparationDiagnostics"
+    },
+    "reusableExternalForecast": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReusableExternalForecast"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     }
   },
   "required": [
