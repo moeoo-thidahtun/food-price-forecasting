@@ -1,6 +1,6 @@
 const API_BASE_URL = "http://localhost:8080/api";
 
-async function getArray(path, signal) {
+export async function getJson(path, signal) {
     let response;
 
     try {
@@ -16,7 +16,7 @@ async function getArray(path, signal) {
         }
 
         throw new Error(
-            "Cannot connect to the backend. Check that Spring Boot is running on http://localhost:8080.",
+            "Cannot connect to the backend. Check that Spring Boot is running.",
         );
     }
 
@@ -28,7 +28,19 @@ async function getArray(path, signal) {
         );
     }
 
-    const data = await response.json();
+    try {
+        return await response.json();
+    } catch (error) {
+        if (error.name === "AbortError") {
+            throw error;
+        }
+
+        throw new Error("The backend returned an unexpected response.");
+    }
+}
+
+async function getArray(path, signal) {
+    const data = await getJson(path, signal);
 
     if (!Array.isArray(data)) {
         throw new Error("The backend returned an unexpected response.");

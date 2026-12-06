@@ -1,0 +1,180 @@
+{
+  "createdAt": "2026-12-02T00:17:49.448779+00:00",
+  "mode": "smoke",
+  "source": "C:\\Users\\thidahtun\\Projects\\food-price-forecasting\\forecasting-service\\evaluation\\data\\region6_food145_KG.csv",
+  "sourceSha256": "b0cb5b186c5db0e9adc3c01ac531e1353cbe807e14ca9ccff53c4fd967f044f3",
+  "regionId": 6,
+  "foodId": 145,
+  "unit": "KG",
+  "currency": "MMK",
+  "python": "3.12.10",
+  "packages": {
+    "pandas": "2.2.3",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "statsmodels": "0.14.4"
+  },
+  "periods": {
+    "validation": {
+      "start": "2024-11-01",
+      "end": "2025-10-01"
+    },
+    "final": {
+      "start": "2025-11-01",
+      "end": "2026-10-01"
+    }
+  },
+  "candidates": {
+    "current": {
+      "rainfall_order": [
+        1,
+        0,
+        1
+      ],
+      "rainfall_seasonal_order": [
+        1,
+        1,
+        1,
+        12
+      ],
+      "conflict_order": [
+        1,
+        0,
+        1
+      ],
+      "exchange_rate_order": [
+        1,
+        1,
+        1
+      ],
+      "food_order": [
+        1,
+        1,
+        1
+      ]
+    },
+    "rainfall_simpler": {
+      "rainfall_order": [
+        0,
+        0,
+        1
+      ],
+      "rainfall_seasonal_order": [
+        0,
+        1,
+        1,
+        12
+      ],
+      "conflict_order": [
+        1,
+        0,
+        1
+      ],
+      "exchange_rate_order": [
+        1,
+        1,
+        1
+      ],
+      "food_order": [
+        1,
+        1,
+        1
+      ]
+    },
+    "conflict_simpler": {
+      "rainfall_order": [
+        1,
+        0,
+        1
+      ],
+      "rainfall_seasonal_order": [
+        1,
+        1,
+        1,
+        12
+      ],
+      "conflict_order": [
+        1,
+        0,
+        0
+      ],
+      "exchange_rate_order": [
+        1,
+        1,
+        1
+      ],
+      "food_order": [
+        1,
+        1,
+        1
+      ]
+    },
+    "exchange_simpler": {
+      "rainfall_order": [
+        1,
+        0,
+        1
+      ],
+      "rainfall_seasonal_order": [
+        1,
+        1,
+        1,
+        12
+      ],
+      "conflict_order": [
+        1,
+        0,
+        1
+      ],
+      "exchange_rate_order": [
+        0,
+        1,
+        1
+      ],
+      "food_order": [
+        1,
+        1,
+        1
+      ]
+    },
+    "food_simpler": {
+      "rainfall_order": [
+        1,
+        0,
+        1
+      ],
+      "rainfall_seasonal_order": [
+        1,
+        1,
+        1,
+        12
+      ],
+      "conflict_order": [
+        1,
+        0,
+        1
+      ],
+      "exchange_rate_order": [
+        1,
+        1,
+        1
+      ],
+      "food_order": [
+        1,
+        1,
+        0
+      ]
+    }
+  },
+  "selectionRule": "Lowest validation MAPE among pipeline candidates with complete scoreable-pair coverage",
+  "limitations": [
+    "Retrospective evaluation uses the supplied data snapshot.",
+    "Historical release delays and revisions are not reconstructed.",
+    "Only five predeclared pipeline configurations are compared.",
+    "One model order is changed at a time; interactions are not searched.",
+    "Overlapping origin/horizon pairs are not independent observations.",
+    "MAPE can be unstable for very small positive actual prices.",
+    "Results apply only to the selected region-food-unit series.",
+    "A selected configuration does not change production defaults."
+  ]
+}

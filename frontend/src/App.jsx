@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import MonitoringFilters from "./components/MonitoringFilters";
 import MonitoringChart from "./components/MonitoringChart";
 import MonitoringTable from "./components/MonitoringTable";
+import ForecastStatus from "./components/ForecastStatus";
+import ForecastSummary from "./components/ForecastSummary";
 
 import {
   getFoods,
@@ -10,6 +12,7 @@ import {
   getRegions,
 } from "./services/monitoringApi";
 
+import { getLatestForecast } from "./services/forecastApi";
 import { formatMonth } from "./utils/formatters";
 
 import "./App.css";
@@ -30,12 +33,34 @@ export default function App() {
   const [filtersLoading, setFiltersLoading] = useState(true);
   const [filtersError, setFiltersError] = useState("");
 
-  const [monitoringData, setMonitoringData] = useState([]);
+  const [monitoringResult, setMonitoringResult] = useState({
+    selectionKey: "",
+    data: [],
+  });
+
   const [monitoringLoading, setMonitoringLoading] = useState(false);
   const [monitoringError, setMonitoringError] = useState("");
 
+  const [forecastResult, setForecastResult] = useState({
+    selectionKey: "",
+    units: {},
+  });
+
   const [timeRange, setTimeRange] = useState("120");
   const [tablePage, setTablePage] = useState(1);
+
+  const selectionKey = JSON.stringify([regionId, foodId]);
+
+  const monitoringData =
+      monitoringResult.selectionKey === selectionKey
+          ? monitoringResult.data
+          : [];
+
+  // Previous selections' forecasts are never exposed to the components.
+  const forecastStates =
+      forecastResult.selectionKey === selectionKey
+          ? forecastResult.units
+          : {};
 
   useEffect(() => {
     const controller = new AbortController();
@@ -94,7 +119,10 @@ export default function App() {
                 a.unit.localeCompare(b.unit),
         );
 
-        setMonitoringData(sortedData);
+        setMonitoringResult({
+          selectionKey,
+          data: sortedData,
+        });
       } catch (error) {
         if (!controller.signal.aborted) {
           setMonitoringError(error.message);
@@ -109,11 +137,88 @@ export default function App() {
     loadMonitoring();
 
     return () => controller.abort();
-  }, [regionId, foodId]);
+  }, [regionId, foodId, selectionKey]);
+
+  useEffect(() => {
+    if (
+        !regionId ||
+        !foodId ||
+        monitoringResult.selectionKey !== selectionKey
+    ) {
+      return;
+    }
+
+    const units = [
+      ...new Set(
+          monitoringResult.data.map((row) => row.unit),
+      ),
+    ];
+
+    const controller = new AbortController();
+
+    async function loadForecast(unit) {
+      let nextState;
+
+      try {
+        const forecast = await getLatestForecast(
+            regionId,
+            foodId,
+            unit,
+            controller.signal,
+        );
+
+        nextState = {
+          forecast,
+          loading: false,
+          error: "",
+        };
+      } catch (error) {
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        nextState = {
+          forecast: null,
+          loading: false,
+          error: error.message,
+        };
+      }
+
+      if (controller.signal.aborted) {
+        return;
+      }
+
+      setForecastResult((previous) => ({
+        selectionKey,
+        units: {
+          ...(previous.selectionKey === selectionKey
+              ? previous.units
+              : {}),
+          [unit]: nextState,
+        },
+      }));
+    }
+
+    for (const unit of units) {
+      loadForecast(unit);
+    }
+
+    return () => controller.abort();
+  }, [regionId, foodId, selectionKey, monitoringResult]);
 
   function handleRegionChange(value) {
     setRegionId(value);
-    setMonitoringData([]);
+
+    setMonitoringResult({
+      selectionKey: "",
+      data: [],
+    });
+
+    setForecastResult({
+      selectionKey: "",
+      units: {},
+    });
+
     setMonitoringError("");
     setMonitoringLoading(Boolean(value && foodId));
     setTablePage(1);
@@ -121,7 +226,17 @@ export default function App() {
 
   function handleFoodChange(value) {
     setFoodId(value);
-    setMonitoringData([]);
+
+    setMonitoringResult({
+      selectionKey: "",
+      data: [],
+    });
+
+    setForecastResult({
+      selectionKey: "",
+      units: {},
+    });
+
     setMonitoringError("");
     setMonitoringLoading(Boolean(regionId && value));
     setTablePage(1);
@@ -142,8 +257,17 @@ export default function App() {
       (food) => String(food.foodId) === foodId,
   );
 
-  // Records are already sorted oldest to newest.
-  // The range is anchored to the latest backend month.
+  const forecastUnits = [
+    ...new Set(monitoringData.map((row) => row.unit)),
+  ];
+
+  // The full history is sorted oldest to newest.
+  const latestActualMonths = {};
+
+  for (const row of monitoringData) {
+    latestActualMonths[row.unit] = row.month;
+  }
+
   const latestMonth =
       monitoringData[monitoringData.length - 1]?.month;
 
@@ -175,12 +299,18 @@ export default function App() {
   return (
       <main className="dashboard">
         <header className="page-header">
-          <p className="eyebrow">Myanmar · Regional Food Price Monitoring & Forecasting</p>
+          <p className="eyebrow">
+            Myanmar · Regional Food Price Monitoring & Forecasting
+          </p>
 
-          <h1>Monitoring and Forecasting System for Staple Food Price Spikes in Myanmar</h1>
+          <h1>
+            Monitoring and Forecasting System for Staple Food Price
+            Spikes in Myanmar
+          </h1>
 
           <p className="page-description">
-            Explore monthly regional food prices and detected price spikes.
+            Explore monthly regional food prices and detected price
+            spikes.
           </p>
         </header>
 
@@ -255,6 +385,27 @@ export default function App() {
 
         {showResults && (
             <>
+              <section aria-labelledby="forecast-status-heading">
+                <h2 id="forecast-status-heading">
+                  Saved forecast availability
+                </h2>
+
+                {forecastUnits.map((unit) => (
+                    <ForecastStatus
+                        key={JSON.stringify([
+                          regionId,
+                          foodId,
+                          unit,
+                        ])}
+                        unit={unit}
+                        forecastState={forecastStates[unit]}
+                        latestActualMonth={
+                          latestActualMonths[unit]
+                        }
+                    />
+                ))}
+              </section>
+
               <section
                   className="card"
                   aria-labelledby="time-range-heading"
@@ -271,35 +422,70 @@ export default function App() {
                         id="time-range"
                         value={timeRange}
                         onChange={(event) =>
-                            handleTimeRangeChange(event.target.value)
+                            handleTimeRangeChange(
+                                event.target.value,
+                            )
                         }
                     >
-                      <option value="12">Last 1 Year</option>
-                      <option value="60">Last 5 Years</option>
-                      <option value="120">Last 10 Years</option>
-                      <option value="all">All Available Data</option>
+                      <option value="12">
+                        Last 1 Year
+                      </option>
+                      <option value="60">
+                        Last 5 Years
+                      </option>
+                      <option value="120">
+                        Last 10 Years
+                      </option>
+                      <option value="all">
+                        All Available Data
+                      </option>
                     </select>
                   </div>
 
                   <p className="range-summary">
                     Latest available month:{" "}
-                    <strong>{formatMonth(latestMonth)}</strong>
+                    <strong>
+                      {formatMonth(latestMonth)}
+                    </strong>
                   </p>
                 </div>
 
                 {filteredData.length > 0 && (
                     <p className="range-summary range-period">
                       Showing available records from{" "}
-                      <strong>{formatMonth(firstVisibleMonth)}</strong>
+                      <strong>
+                        {formatMonth(firstVisibleMonth)}
+                      </strong>
                       {" through "}
-                      <strong>{formatMonth(lastVisibleMonth)}</strong>.
+                      <strong>
+                        {formatMonth(lastVisibleMonth)}
+                      </strong>.
                     </p>
                 )}
               </section>
 
               {filteredData.length > 0 ? (
                   <>
-                    <MonitoringChart data={filteredData} />
+                    <MonitoringChart
+                        data={filteredData}
+                        allData={monitoringData}
+                        forecastStates={forecastStates}
+                    />
+
+                    {forecastUnits.map((unit) => (
+                        <ForecastSummary
+                            key={JSON.stringify([
+                              regionId,
+                              foodId,
+                              unit,
+                            ])}
+                            unit={unit}
+                            forecastState={forecastStates[unit]}
+                            latestActualMonth={
+                              latestActualMonths[unit]
+                            }
+                        />
+                    ))}
 
                     <MonitoringTable
                         data={filteredData}

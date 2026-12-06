@@ -47,6 +47,13 @@ public interface ForecastRunRepository
             Long foodId,
             String unit);
 
+    Optional<ForecastRun>
+    findFirstByRegion_RegionIdAndFood_FoodIdAndUnitAndStatusOrderByForecastOriginDescCompletedAtDescForecastRunIdDesc(
+            Long regionId,
+            Long foodId,
+            String unit,
+            ForecastRunStatus status);
+
     List<ForecastRun> findByStatus(ForecastRunStatus status);
 
     @EntityGraph(attributePaths = {

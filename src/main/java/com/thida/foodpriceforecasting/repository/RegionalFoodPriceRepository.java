@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 public interface RegionalFoodPriceRepository
         extends JpaRepository<RegionalFoodPrice, Long> {
@@ -100,4 +101,10 @@ public interface RegionalFoodPriceRepository
         order by price.region.regionId, price.food.foodId, price.unit
         """)
     List<ForecastCandidate> findForecastCandidates();
+
+    Optional<RegionalFoodPrice>
+    findFirstByRegion_RegionIdAndFood_FoodIdAndUnitOrderByObservationMonthDesc(
+            Long regionId,
+            Long foodId,
+            String unit);
 }
