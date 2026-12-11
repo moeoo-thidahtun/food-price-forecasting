@@ -64,7 +64,7 @@ The data collection processes are managed independently so that a failure in one
 | Backend | Java 21, Spring Boot |
 | Frontend | React, Vite |
 | Forecasting Service | Python 3.12, FastAPI |
-| Forecasting Models | statsmodels, ARIMA, SARIMA, ARIMAX |
+| Forecasting Models | statsmodels, pandas, NumPy, ARIMAX, ARIMA, SARIMA |
 | Database | PostgreSQL |
 | Database Access | Spring Data JPA, Hibernate |
 | Web Server | Nginx |
