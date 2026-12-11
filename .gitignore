@@ -32,4 +32,10 @@ build/
 ### VS Code ###
 .vscode/
 /forecasting-service/evaluation/results/region6_food145_smoke/
-/sql/
+
+### Local environment files ###
+.env
+.env.*
+!.env.example
+/data/
+

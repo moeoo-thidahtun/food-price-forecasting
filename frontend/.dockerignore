@@ -1,0 +1,31 @@
+# Exclude everything unless explicitly allowed below.
+**
+
+# Docker and Nginx configuration.
+!Dockerfile
+!.dockerignore
+!nginx.conf
+
+# Existing frontend build inputs.
+!package.json
+!package-lock.json
+!index.html
+!vite.config.js
+
+!src/
+!src/**
+
+!public/
+!public/**
+
+# Exclude local files even if they appear inside included directories.
+**/.env
+**/.env.*
+**/*.local
+**/*.log
+**/.DS_Store
+
+# Tests are not required for the production image.
+**/__tests__
+**/*.test.*
+**/*.spec.*

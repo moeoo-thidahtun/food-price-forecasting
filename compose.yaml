@@ -1,0 +1,135 @@
+name: food-price-forecasting
+
+services:
+  postgres:
+    image: postgres:16.15
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: food_price_forecasting
+      POSTGRES_USER: "${POSTGRES_USER:?Set POSTGRES_USER in .env}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  forecasting-service:
+    profiles: ["app"]
+
+    build:
+      context: ./forecasting-service
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3).close()"
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  backend:
+    profiles: ["app"]
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/food_price_forecasting
+      DB_USERNAME: "${POSTGRES_USER:?Set POSTGRES_USER in .env}"
+      DB_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+
+      FORECAST_BASE_URL: http://forecasting-service:8001
+
+      # Validate the restored schema without creating or changing tables.
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SPRING_SQL_INIT_MODE: never
+
+      WFP_STORAGE_DIRECTORY: /app/data/wfp
+      EXTERNAL_STORAGE_DIRECTORY: /app/data/external
+
+      MONITORING_CORS_ALLOWED_ORIGIN: "http://localhost:${FRONTEND_PORT:-8081}"
+
+      # Keep these disabled during initial deployment and verification.
+      WFP_IMPORT_ENABLED: "false"
+      WFP_SCHEDULED_ENABLED: "true"
+      ACLED_COLLECTION_ENABLED: "true"
+      CHIRPS_COLLECTION_ENABLED: "true"
+      RTFX_COLLECTION_ENABLED: "true"
+      FORECAST_SCHEDULER_ENABLED: "true"
+
+    volumes:
+      - raw_data:/app/data
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      forecasting-service:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - --fail
+        - --silent
+        - --show-error
+        - --max-time
+        - "4"
+        - --output
+        - /dev/null
+        - http://127.0.0.1:8080/api/regions
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 90s
+
+  frontend:
+    profiles: ["app"]
+
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8081}:80"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1/
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  postgres_data:
+  raw_data:

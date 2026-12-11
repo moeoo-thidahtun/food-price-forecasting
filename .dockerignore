@@ -1,0 +1,18 @@
+# Exclude everything unless explicitly allowed below.
+**
+
+# Docker build configuration.
+!Dockerfile
+!.dockerignore
+
+# Existing Maven build configuration.
+!pom.xml
+!mvnw
+!.mvn/
+!.mvn/wrapper/
+!.mvn/wrapper/maven-wrapper.properties
+
+# Spring Boot application sources and resources.
+!src/
+!src/main/
+!src/main/**

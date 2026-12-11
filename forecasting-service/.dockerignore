@@ -1,0 +1,23 @@
+# Exclude everything unless explicitly allowed below.
+**
+
+# Docker build configuration.
+!Dockerfile
+!.dockerignore
+
+# Existing runtime dependencies.
+!requirements.txt
+
+# Forecasting application.
+!app/
+!app/**
+
+# Exclude generated Python files, including any inside app/.
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/*.pyd
+
+# Exclude local environment files wherever they appear.
+**/.env
+**/.env.*
